@@ -168,7 +168,7 @@ function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&
   const status=document.getElementById('kg-gis-status');
   try{
    const client=window.supabase.createClient(KG_SUPABASE_URL,KG_SUPABASE_KEY);
-   const q=await client.from('river_water_levels').select('id,location_id,water_level_cm,status,observed_at,gps_latitude,gps_longitude').order('observed_at',{ascending:false}).limit(1000);
+   const q=await client.from('river_watch_public_latest').select('id,location_id,location_code,location_name,water_level_cm,status,observed_at,gps_latitude,gps_longitude').order('observed_at',{ascending:false}).limit(500);
    if(q.error)throw new Error('River Watch: '+q.error.message);
    const rows=q.data||[];
    kgRiverLayer=L.layerGroup();
@@ -179,7 +179,7 @@ function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&
     L.circleMarker([Number(x.gps_latitude),Number(x.gps_longitude)],{radius:8,color:'#fff',weight:2,fillColor:color,fillOpacity:.96})
      .bindPopup('<b>River Watch</b><br>Tinggi: '+Number(x.water_level_cm).toLocaleString('id-ID')+' cm<br>Status: '+kgEsc(x.status)+'<br>'+new Date(x.observed_at).toLocaleString('id-ID')).addTo(kgRiverLayer);
    });
-   document.getElementById('kg-river-rows').innerHTML=rows.slice(0,100).map(x=>'<tr><td>'+new Date(x.observed_at).toLocaleString('id-ID')+'</td><td>'+kgEsc(x.location_id)+'</td><td>'+Number(x.water_level_cm).toLocaleString('id-ID')+' cm</td><td>'+kgEsc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada pengukuran sungai.</td></tr>';
+   document.getElementById('kg-river-rows').innerHTML=rows.slice(0,100).map(x=>'<tr><td>'+new Date(x.observed_at).toLocaleString('id-ID')+'</td><td>'+kgEsc(x.location_name||x.location_code||'—')+'</td><td>'+Number(x.water_level_cm).toLocaleString('id-ID')+' cm</td><td>'+kgEsc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada pengukuran sungai.</td></tr>';
    status.textContent=status.textContent+' · River Watch '+rows.length+' pengukuran.';
   }catch(e){document.getElementById('kg-river-rows').innerHTML='<tr><td colspan="4">'+kgEsc(e.message)+'</td></tr>';}
  }
