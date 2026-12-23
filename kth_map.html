@@ -92,7 +92,10 @@
         <strong><span class="status">Catatan metodologis</span></strong><br>
         Data ini menggunakan produk ESA WorldCover 2021, bukan data tahunan 2020–2025. Kode 0 diperlakukan sebagai NoData, bukan kelas tutupan lahan. Perhitungan menggunakan piksel yang titik pusatnya berada di dalam poligon; karena itu, jumlah luas raster dapat sedikit berbeda dari luas poligon. Luas tutupan pohon tidak boleh langsung ditafsirkan sebagai stok karbon. Penghitungan stok karbon membutuhkan parameter/model biomassa atau data inventarisasi lapangan. Batas poligon ditarik dari GeoPackage proyek; lapisan titik/inventaris simulasi tidak ditampilkan sebagai data terukur.
     </div>
-<section class="card" id="kg-gis-panel" style="margin-top:16px"><h2>Karhutla Guardian · GIS Monitoring</h2><div class="sub">Lapisan titik QR dan laporan lapangan dari Supabase, mengikuti kebijakan akses akun.</div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div><div class="metric-label">Titik QR aktif</div><div class="metric" id="kg-gis-locations">—</div></div><div><div class="metric-label">Laporan</div><div class="metric" id="kg-gis-reports">—</div></div><div><div class="metric-label">Menunggu verifikasi</div><div class="metric" id="kg-gis-pending">—</div></div></div><div class="toolbar"><span class="note" id="kg-gis-status">Menghubungkan…</span><button type="button" id="kg-gis-refresh">Muat ulang GIS</button></div><div class="legend"><span>🔵 QR lokasi</span><span>🟠 Pending</span><span>🟢 Verified</span><span>🔴 Rejected</span></div><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Waktu</th><th>Kode lokasi</th><th>Kategori</th><th>Status</th><th>Jarak</th></tr></thead><tbody id="kg-gis-rows"><tr><td colspan="5">Memuat data…</td></tr></tbody></table></div></section></main>
+<section class="card" id="kg-gis-panel" style="margin-top:16px"><h2>Karhutla Guardian · GIS Monitoring</h2><div class="sub">Lapisan titik QR dan laporan lapangan dari Supabase, mengikuti kebijakan akses akun.</div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div><div class="metric-label">Titik QR aktif</div><div class="metric" id="kg-gis-locations">—</div></div><div><div class="metric-label">Laporan</div><div class="metric" id="kg-gis-reports">—</div></div><div><div class="metric-label">Menunggu verifikasi</div><div class="metric" id="kg-gis-pending">—</div></div></div><div class="toolbar"><span class="note" id="kg-gis-status">Menghubungkan…</span><button type="button" id="kg-gis-refresh">Muat ulang GIS</button></div><div class="legend"><span>🔵 QR lokasi</span><span>🟠 Pending</span><span>🟢 Verified</span><span>🔴 Rejected</span></div>
+ <div class="legend" id="kg-river-legend"><span>🌊 River Watch</span><span>🟢 Normal</span><span>🟠 Siaga</span><span>🔴 Bahaya</span><span>⚪ Ambang belum dikalibrasi</span></div>
+ <div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Waktu ukur</th><th>Lokasi</th><th>Tinggi air</th><th>Status</th></tr></thead><tbody id="kg-river-rows"><tr><td colspan="4">Memuat pengukuran sungai…</td></tr></tbody></table></div>
+<div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Waktu</th><th>Kode lokasi</th><th>Kategori</th><th>Status</th><th>Jarak</th></tr></thead><tbody id="kg-gis-rows"><tr><td colspan="5">Memuat data…</td></tr></tbody></table></div></section></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     const DATA = [{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":10,"kelas":"Tutupan pohon (Tree cover)","piksel":82405,"luas":704.4597885740586,"persen":96.95846073916016},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":30,"kelas":"Padang rumput (Grassland)","piksel":2520,"luas":21.542851370749684,"persen":2.9650545605568053},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":40,"kelas":"Lahan pertanian (Cropland)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":50,"kelas":"Kawasan terbangun (Built-up)","piksel":2,"luas":0.0170975010878965,"persen":0.0023532179052038},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":60,"kelas":"Lahan terbuka/vegetasi jarang (Bare/sparse vegetation)","piksel":32,"luas":0.2735600174063451,"persen":0.037651486483261},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":80,"kelas":"Badan air permanen (Permanent water bodies)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"KTH Balai Gadang","luasPoligon":726.5583459180652,"kode":0,"kelas":"NoData / tidak terklasifikasi","piksel":55,"luas":0.4701812799171558,"persen":0.0647134923931048},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":10,"kelas":"Tutupan pohon (Tree cover)","piksel":85559,"luas":731.4225477896715,"persen":99.5340148324403},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":30,"kelas":"Padang rumput (Grassland)","piksel":353,"luas":3.017708942013745,"persen":0.4106582269060114},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":40,"kelas":"Lahan pertanian (Cropland)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":50,"kelas":"Kawasan terbangun (Built-up)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":60,"kelas":"Lahan terbuka/vegetasi jarang (Bare/sparse vegetation)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":80,"kelas":"Badan air permanen (Permanent water bodies)","piksel":0,"luas":0.0,"persen":0.0},{"wilayah":"Usulan HKm Saiba","luasPoligon":734.8468249984476,"kode":0,"kelas":"NoData / tidak terklasifikasi","piksel":55,"luas":0.4701812799171558,"persen":0.0639835764301151}];
@@ -143,6 +146,29 @@ const KG_SUPABASE_URL='https://qgwarqxydbwplsrvyspo.supabase.co';
 const KG_SUPABASE_KEY='sb_publishable_tCiovc_FV3JOQaXJ468F1w_wEFXYC3x';
 let kgLocationLayer=null,kgReportLayer=null;
 function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&')return '&amp;';if(c==='<')return '&lt;';if(c==='>')return '&gt;';if(c==='\"')return '&quot;';return '&#39;';});}
+
+ let kgRiverLayer=null;
+ async function loadRiverWatchGIS(){
+  const status=document.getElementById('kg-gis-status');
+  try{
+   const client=window.supabase.createClient(KG_SUPABASE_URL,KG_SUPABASE_KEY);
+   const q=await client.from('river_water_levels').select('id,location_id,water_level_cm,status,observed_at,gps_latitude,gps_longitude').order('observed_at',{ascending:false}).limit(1000);
+   if(q.error)throw new Error('River Watch: '+q.error.message);
+   const rows=q.data||[];
+   if(kgRiverLayer)map.removeLayer(kgRiverLayer);
+   kgRiverLayer=L.layerGroup().addTo(map);
+   const palette={normal:'#16a34a',siaga:'#d97706',bahaya:'#dc2626',unconfigured:'#94a3b8'};
+   rows.forEach(x=>{
+    if(!Number.isFinite(Number(x.gps_latitude))||!Number.isFinite(Number(x.gps_longitude)))return;
+    const color=palette[x.status]||palette.unconfigured;
+    L.circleMarker([Number(x.gps_latitude),Number(x.gps_longitude)],{radius:8,color:'#fff',weight:2,fillColor:color,fillOpacity:.96})
+     .bindPopup('<b>River Watch</b><br>Tinggi: '+Number(x.water_level_cm).toLocaleString('id-ID')+' cm<br>Status: '+kgEsc(x.status)+'<br>'+new Date(x.observed_at).toLocaleString('id-ID')).addTo(kgRiverLayer);
+   });
+   document.getElementById('kg-river-rows').innerHTML=rows.slice(0,100).map(x=>'<tr><td>'+new Date(x.observed_at).toLocaleString('id-ID')+'</td><td>'+kgEsc(x.location_id)+'</td><td>'+Number(x.water_level_cm).toLocaleString('id-ID')+' cm</td><td>'+kgEsc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada pengukuran sungai.</td></tr>';
+   status.textContent=status.textContent+' · River Watch '+rows.length+' pengukuran.';
+  }catch(e){document.getElementById('kg-river-rows').innerHTML='<tr><td colspan="4">'+kgEsc(e.message)+'</td></tr>';}
+ }
+
 async function loadKarhutlaGIS(){
  const status=document.getElementById('kg-gis-status');status.textContent='Mengambil data dari Supabase…';
  try{if(!window.supabase||!window.supabase.createClient)throw Error('Supabase client belum termuat.');
@@ -160,6 +186,6 @@ async function loadKarhutlaGIS(){
  status.textContent='Sinkronisasi berhasil · '+locations.length+' titik QR · '+reports.length+' laporan.';
  }catch(e){status.textContent='GIS belum dapat dimuat: '+e.message;document.getElementById('kg-gis-rows').innerHTML='<tr><td colspan=\"5\">'+kgEsc(e.message)+'</td></tr>';}
 }
-document.getElementById('kg-gis-refresh').addEventListener('click',loadKarhutlaGIS);loadKarhutlaGIS();
+document.getElementById('kg-gis-refresh').addEventListener('click',()=>{loadKarhutlaGIS();loadRiverWatchGIS()});loadKarhutlaGIS();loadRiverWatchGIS();
 </script>
 </body></html>
