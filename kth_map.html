@@ -142,7 +142,7 @@
 const KG_SUPABASE_URL='https://qgwarqxydbwplsrvyspo.supabase.co';
 const KG_SUPABASE_KEY='sb_publishable_tCiovc_FV3JOQaXJ468F1w_wEFXYC3x';
 let kgLocationLayer=null,kgReportLayer=null;
-function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}
+function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&')return '&amp;';if(c==='<')return '&lt;';if(c==='>')return '&gt;';if(c==='\"')return '&quot;';return '&#39;';});}
 async function loadKarhutlaGIS(){
  const status=document.getElementById('kg-gis-status');status.textContent='Mengambil data dari Supabase…';
  try{if(!window.supabase||!window.supabase.createClient)throw Error('Supabase client belum termuat.');
