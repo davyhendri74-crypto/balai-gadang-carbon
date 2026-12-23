@@ -92,7 +92,17 @@
         <strong><span class="status">Catatan metodologis</span></strong><br>
         Data ini menggunakan produk ESA WorldCover 2021, bukan data tahunan 2020–2025. Kode 0 diperlakukan sebagai NoData, bukan kelas tutupan lahan. Perhitungan menggunakan piksel yang titik pusatnya berada di dalam poligon; karena itu, jumlah luas raster dapat sedikit berbeda dari luas poligon. Luas tutupan pohon tidak boleh langsung ditafsirkan sebagai stok karbon. Penghitungan stok karbon membutuhkan parameter/model biomassa atau data inventarisasi lapangan. Batas poligon ditarik dari GeoPackage proyek; lapisan titik/inventaris simulasi tidak ditampilkan sebagai data terukur.
     </div>
-<section class="card" id="kg-gis-panel" style="margin-top:16px"><h2>Karhutla Guardian · GIS Monitoring</h2><div class="sub">Lapisan titik QR dan laporan lapangan dari Supabase, mengikuti kebijakan akses akun.</div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div><div class="metric-label">Titik QR aktif</div><div class="metric" id="kg-gis-locations">—</div></div><div><div class="metric-label">Laporan</div><div class="metric" id="kg-gis-reports">—</div></div><div><div class="metric-label">Menunggu verifikasi</div><div class="metric" id="kg-gis-pending">—</div></div></div><div class="toolbar"><span class="note" id="kg-gis-status">Menghubungkan…</span><button type="button" id="kg-gis-refresh">Muat ulang GIS</button></div><div class="legend"><span>🔵 QR lokasi</span><span>🟠 Pending</span><span>🟢 Verified</span><span>🔴 Rejected</span></div>
+<section class="card" id="kg-gis-panel" style="margin-top:16px"><h2>Karhutla Guardian · GIS Monitoring</h2><div class="sub">Lapisan titik QR dan laporan lapangan dari Supabase, mengikuti kebijakan akses akun.</div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div><div class="metric-label">Titik QR aktif</div><div class="metric" id="kg-gis-locations">—</div></div><div><div class="metric-label">Laporan</div><div class="metric" id="kg-gis-reports">—</div></div><div><div class="metric-label">Menunggu verifikasi</div><div class="metric" id="kg-gis-pending">—</div></div></div><div class="toolbar"><span class="note" id="kg-gis-status">Menghubungkan…</span><button type="button" id="kg-gis-refresh">Muat ulang GIS</button></div><div class="toolbar" style="margin-top:12px"><strong>Spatial Intelligence · Overlay Control</strong><span class="note">Aktifkan lapisan pada peta di atas</span></div>
+<div class="legend" id="kg-overlay-controls">
+<label><input type="checkbox" data-layer="qr" checked> Titik QR</label>
+<label><input type="checkbox" data-layer="reports" checked> Laporan warga</label>
+<label><input type="checkbox" data-layer="river" checked> River Watch</label>
+<label><input type="checkbox" data-layer="hotspots" checked> Hotspot satelit</label>
+<label><input type="checkbox" data-layer="risk" checked> Fire Risk</label>
+<label><input type="checkbox" data-layer="boundaries" checked> Batas RW/RT</label>
+<label><input type="checkbox" data-layer="landcover"> ESA WorldCover</label>
+</div>
+<div class="legend"><span>🔵 QR lokasi</span><span>🟠 Pending</span><span>🟢 Verified</span><span>🔴 Rejected</span></div>
  <div class="legend" id="kg-river-legend"><span>🌊 River Watch</span><span>🟢 Normal</span><span>🟠 Siaga</span><span>🔴 Bahaya</span><span>⚪ Ambang belum dikalibrasi</span></div>
  <div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Waktu ukur</th><th>Lokasi</th><th>Tinggi air</th><th>Status</th></tr></thead><tbody id="kg-river-rows"><tr><td colspan="4">Memuat pengukuran sungai…</td></tr></tbody></table></div>
 <div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Waktu</th><th>Kode lokasi</th><th>Kategori</th><th>Status</th><th>Jarak</th></tr></thead><tbody id="kg-gis-rows"><tr><td colspan="5">Memuat data…</td></tr></tbody></table></div></section></main>
@@ -145,6 +155,12 @@
 const KG_SUPABASE_URL='https://qgwarqxydbwplsrvyspo.supabase.co';
 const KG_SUPABASE_KEY='sb_publishable_tCiovc_FV3JOQaXJ468F1w_wEFXYC3x';
 let kgLocationLayer=null,kgReportLayer=null;
+
+ const kgOverlayState={qr:true,reports:true,river:true,hotspots:true,risk:true,boundaries:true,landcover:false};
+ const kgOverlayLayers={};
+ function kgRegisterOverlay(key,layer){if(kgOverlayLayers[key])map.removeLayer(kgOverlayLayers[key]);kgOverlayLayers[key]=layer;if(kgOverlayState[key])layer.addTo(map);}
+ document.getElementById('kg-overlay-controls').addEventListener('change',e=>{const k=e.target.dataset.layer;if(!k)return;kgOverlayState[k]=e.target.checked;const l=kgOverlayLayers[k];if(!l)return;if(e.target.checked)l.addTo(map);else map.removeLayer(l);});
+
 function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&')return '&amp;';if(c==='<')return '&lt;';if(c==='>')return '&gt;';if(c==='\"')return '&quot;';return '&#39;';});}
 
  let kgRiverLayer=null;
@@ -155,8 +171,7 @@ function kgEsc(v){return String(v??'').replace(/[&<>\"']/g,function(c){if(c==='&
    const q=await client.from('river_water_levels').select('id,location_id,water_level_cm,status,observed_at,gps_latitude,gps_longitude').order('observed_at',{ascending:false}).limit(1000);
    if(q.error)throw new Error('River Watch: '+q.error.message);
    const rows=q.data||[];
-   if(kgRiverLayer)map.removeLayer(kgRiverLayer);
-   kgRiverLayer=L.layerGroup().addTo(map);
+   kgRiverLayer=L.layerGroup();
    const palette={normal:'#16a34a',siaga:'#d97706',bahaya:'#dc2626',unconfigured:'#94a3b8'};
    rows.forEach(x=>{
     if(!Number.isFinite(Number(x.gps_latitude))||!Number.isFinite(Number(x.gps_longitude)))return;
@@ -177,7 +192,7 @@ async function loadKarhutlaGIS(){
  const lr=results[0],rr=results[1];if(lr.error)throw Error('QR lokasi: '+lr.error.message);if(rr.error)throw Error('Laporan: '+rr.error.message);
  const locations=lr.data||[],reports=rr.data||[];
  document.getElementById('kg-gis-locations').textContent=locations.length;document.getElementById('kg-gis-reports').textContent=reports.length;document.getElementById('kg-gis-pending').textContent=reports.filter(x=>x.verification_status==='pending').length;
- if(kgLocationLayer)map.removeLayer(kgLocationLayer);if(kgReportLayer)map.removeLayer(kgReportLayer);kgLocationLayer=L.layerGroup().addTo(map);kgReportLayer=L.layerGroup().addTo(map);
+ kgLocationLayer=L.layerGroup();kgReportLayer=L.layerGroup();
  locations.forEach(x=>{if(Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude)))L.circleMarker([Number(x.latitude),Number(x.longitude)],{radius:9,color:'#fff',weight:2,fillColor:'#1677d2',fillOpacity:.95}).bindPopup('<b>QR '+kgEsc(x.location_code)+'</b><br>'+kgEsc(x.location_name||'')+'<br>RW/RT: '+kgEsc(x.rw||'—')+'/'+kgEsc(x.rt||'—')).addTo(kgLocationLayer)});
  const names=Object.fromEntries(locations.map(x=>[x.id,x.location_code]));
  reports.forEach(x=>{if(!Number.isFinite(Number(x.gps_latitude))||!Number.isFinite(Number(x.gps_longitude)))return;const color=x.verification_status==='verified'?'#16a34a':x.verification_status==='rejected'?'#dc2626':'#d97706';L.circleMarker([Number(x.gps_latitude),Number(x.gps_longitude)],{radius:7,color:'#fff',weight:2,fillColor:color,fillOpacity:.95}).bindPopup('<b>Laporan '+kgEsc(x.report_category)+'</b><br>Lokasi: '+kgEsc(names[x.location_id]||'—')+'<br>Status: '+kgEsc(x.verification_status)+'<br>Jarak: '+(x.distance_from_site_m==null?'—':Math.round(Number(x.distance_from_site_m))+' m')).addTo(kgReportLayer)});
